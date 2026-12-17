@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>花藝工作室｜線上訂購與預約</title>
+  <style>
+    /* 基礎變數與色彩設定 */
+    :root {
+      --bg-color: #FBF9F6;       /* 溫潤米白底色 */
+      --card-bg: #FFFFFF;        /* 卡片純白 */
+      --text-main: #4A3B32;      /* 大地深棕文字 */
+      --text-sub: #7A6B63;       /* 柔和灰棕副標 */
+      --accent: #B08968;         /* 暖駝色按鈕 */
+      --accent-hover: #967152;
+      --border: #EAE4DE;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Noto Serif TC", "PingFang TC", "Microsoft JhengHei", serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    /* 頁首區域 */
+    header {
+      text-align: center;
+      padding: 60px 20px 40px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      letter-spacing: 0.15em;
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+
+    header p {
+      color: var(--text-sub);
+      font-size: 0.95rem;
+      letter-spacing: 0.08em;
+    }
+
+    /* 主內容容器 */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 1.3rem;
+      letter-spacing: 0.1em;
+      margin-bottom: 30px;
+      font-weight: 500;
+    }
+
+    /* 商品卡片網格（串接賣貨便） */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+      margin-bottom: 60px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(74, 59, 50, 0.06);
+    }
+
+    .card-img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      background-color: #EFEAE4;
+    }
+
+    .card-body {
+      padding: 20px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .card-desc {
+      font-size: 0.9rem;
+      color: var(--text-sub);
+      margin-bottom: 16px;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: auto;
+    }
+
+    .price {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .btn {
+      display: inline-block;
+      background-color: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 18px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+      transition: background-color 0.2s;
+    }
+
+    .btn:hover {
+      background-color: var(--accent-hover);
+    }
+
+    /* 客製預約區塊（串接 Google 表單） */
+    .form-section {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 40px 24px;
+      text-align: center;
+    }
+
+    .form-section p {
+      color: var(--text-sub);
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+    }
+
+    .iframe-wrapper {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    iframe {
+      width: 100%;
+      height: 550px;
+      border: none;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px 20px;
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      border-top: 1px solid var(--border);
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>花室一隅</h1>
+    <p>把生活點綴成喜歡的樣子｜永生花・乾燥花・日常花藝</p>
+  </header>
+
+  <main class="container">
+    <!-- 區塊一：常態商品（串接賣貨便） -->
+    <h2 class="section-title">季節常態商品（賣貨便下單）</h2>
+    <div class="product-grid">
+      
+      <!-- 商品 1 -->
+      <div class="card">
+        <img src="https://images.unsplash.com/photo-1563241527-3004b7be0ffd?auto=format&fit=crop&w=600&q=80" alt="晨曦乾燥小花束" class="card-img">
+        <div class="card-body">
+          <div>
+            <h3 class="card-title">晨曦乾燥小花束</h3>
+            <p class="card-desc">柔和米白與淺粉玫瑰搭配尤加利葉，適合放置書桌或床頭。</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">NT$ 580</span>
+            <!-- 這裡換成你的真實賣貨便賣場網址 -->
+            <a href="https://myship.7-11.com.tw/general/detail/你的賣場代碼" target="_blank" class="btn">前往賣貨便</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 商品 2 -->
+      <div class="card">
+        <img src="https://images.unsplash.com/photo-1508610048659-a06b669e3321?auto=format&fit=crop&w=600&q=80" alt="原木底座永生花擺飾" class="card-img">
+        <div class="card-body">
+          <div>
+            <h3 class="card-title">原木底座永生花擺飾</h3>
+            <p class="card-desc">天然木片搭配手工永生花藝，附手寫緞帶，送禮自用皆宜。</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">NT$ 850</span>
+            <!-- 這裡換成你的真實賣貨便賣場網址 -->
+            <a href="https://myship.7-11.com.tw/general/detail/你的賣場代碼" target="_blank" class="btn">前往賣貨便</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 區塊二：客製化預約（內嵌 Google 表單） -->
+    <section class="form-section">
+      <h2 class="section-title">客製化花禮 / 課程預約登記</h2>
+      <p>若有指定色系、賀卡內容或希望預約取貨日期，請填寫下方表單，我們將在 24 小時內透過 IG 或 Email 與您聯繫。</p>
+      
+      <div class="iframe-wrapper">
+        <!-- 將 src 替換成你的 Google 表單「嵌入 HTML」網址 -->
+        <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSfD_你的表單ID/viewform?embedded=true">
+          載入中…
+        </iframe>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 花室一隅. All rights reserved.</p>
+  </footer>
+
+</body>
+</html>
