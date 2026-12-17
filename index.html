@@ -1,117 +1,516 @@
-<!-- 到貨日與運費自動試算區塊 -->
-<section class="form-section" style="margin-bottom: 50px; text-align: left;">
-  <h2 class="section-title">配送方式與到貨日試算</h2>
-  
-  <div style="max-width: 500px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px;">
-    
-    <!-- 1. 選擇配送方式 -->
-    <div>
-      <label for="shippingMethod" style="display: block; font-size: 0.9rem; margin-bottom: 6px; font-weight: 500;">1. 請選擇配送 / 取貨方式</label>
-      <select id="shippingMethod" style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 4px; background: #fff; font-size: 0.95rem; color: var(--text-main);">
-        <option value="pickup" data-fee="0" data-days="2">工作室自取（免運｜製作需 2 天）</option>
-        <option value="myship" data-fee="38" data-days="5">7-11 賣貨便（運費 $38｜製作+寄送需 5 天）</option>
-        <option value="delivery" data-fee="130" data-days="4">黑貓常溫宅配（運費 $130｜製作+寄送需 4 天）</option>
-      </select>
-    </div>
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小室美物｜線上訂購與到貨試算</title>
+  <style>
+    /* 基礎變數與色彩設定 */
+    :root {
+      --bg-color: #FBF9F6;       /* 溫潤米白底色 */
+      --card-bg: #FFFFFF;        /* 卡片純白 */
+      --text-main: #4A3B32;      /* 大地深棕文字 */
+      --text-sub: #7A6B63;       /* 柔和灰棕副標 */
+      --accent: #B08968;         /* 暖駝色按鈕 */
+      --accent-hover: #967152;
+      --border: #EAE4DE;
+      --soft-box: #F4EFEA;
+    }
 
-    <!-- 2. 系統自動顯示的提示 -->
-    <div id="infoBox" style="background: #F4EFEA; padding: 12px 16px; border-radius: 6px; font-size: 0.9rem; line-height: 1.5;">
-      運費：<strong id="feeText">NT$ 0</strong><br>
-      最快可選日期：<strong id="minDateText">計算中...</strong>
-    </div>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-    <!-- 3. 客人點選希望的到貨日 -->
-    <div>
-      <label for="deliveryDate" style="display: block; font-size: 0.9rem; margin-bottom: 6px; font-weight: 500;">2. 點選希望到貨 / 取貨日期</label>
-      <input type="date" id="deliveryDate" style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 4px; font-size: 0.95rem; color: var(--text-main);">
-      <p id="dateWarning" style="color: #B85C5C; font-size: 0.85rem; margin-top: 6px; display: none;">
-        ※ 提醒：您選擇的日期為週日公休，請改選其他日期。
+    body {
+      font-family: "Noto Serif TC", "PingFang TC", "Microsoft JhengHei", serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.65;
+    }
+
+    /* 頁首區域 */
+    header {
+      text-align: center;
+      padding: 56px 20px 36px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      letter-spacing: 0.16em;
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+
+    header p {
+      color: var(--text-sub);
+      font-size: 0.95rem;
+      letter-spacing: 0.08em;
+    }
+
+    /* 主內容容器 */
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 1.3rem;
+      letter-spacing: 0.1em;
+      margin-bottom: 28px;
+      font-weight: 500;
+    }
+
+    /* 商品卡片網格（串接賣貨便） */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+      margin-bottom: 56px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(74, 59, 50, 0.06);
+    }
+
+    .card-img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      background-color: #EFEAE4;
+    }
+
+    .card-body {
+      padding: 20px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .card-desc {
+      font-size: 0.9rem;
+      color: var(--text-sub);
+      margin-bottom: 16px;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: auto;
+      gap: 10px;
+    }
+
+    .price {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .btn {
+      display: inline-block;
+      background-color: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn:hover {
+      background-color: var(--accent-hover);
+    }
+
+    /* 共用區塊樣式 */
+    .panel-section {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 36px 24px;
+      margin-bottom: 56px;
+    }
+
+    /* 到貨日與運費試算表單 */
+    .calc-form {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #fff;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      font-family: inherit;
+    }
+
+    .summary-box {
+      background: var(--soft-box);
+      padding: 16px;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      line-height: 1.7;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .summary-total {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #D8CFC6;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .warning-text {
+      color: #B85C5C;
+      font-size: 0.85rem;
+      margin-top: 6px;
+      display: none;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .action-row .btn {
+      flex: 1;
+      min-width: 180px;
+      padding: 12px 16px;
+      font-size: 0.92rem;
+      text-align: center;
+    }
+
+    .preview-box {
+      background: #FAF8F5;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      color: var(--text-sub);
+      white-space: pre-line;
+    }
+
+    .status-msg {
+      font-size: 0.86rem;
+      color: #5C7A52;
+      text-align: center;
+      min-height: 20px;
+    }
+
+    /* 客製預約區塊（內嵌 Google 表單） */
+    .form-intro {
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+    }
+
+    .iframe-wrapper {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    iframe {
+      width: 100%;
+      height: 550px;
+      border: none;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px 20px;
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>小室美物</h1>
+    <p>把生活點綴成喜歡的樣子｜永生花・乾燥花・日常花藝</p>
+  </header>
+
+  <main class="container">
+
+    <!-- 區塊一：常態商品（串接賣貨便） -->
+    <section>
+      <h2 class="section-title">季節常態商品（賣貨便下單）</h2>
+      <div class="product-grid">
+
+        <div class="card">
+          <img src="https://images.unsplash.com/photo-1563241527-3004b7be0ffd?auto=format&fit=crop&w=600&q=80" alt="晨曦乾燥小花束" class="card-img">
+          <div class="card-body">
+            <div>
+              <h3 class="card-title">晨曦乾燥小花束</h3>
+              <p class="card-desc">柔和米白與淺粉玫瑰搭配尤加利葉，適合放置書桌或床頭。</p>
+            </div>
+            <div class="card-footer">
+              <span class="price">NT$ 580</span>
+              <a href="https://myship.7-11.com.tw/general/detail/你的賣場代碼" target="_blank" rel="noopener" class="btn">前往賣貨便</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <img src="https://images.unsplash.com/photo-1508610048659-a06b669e3321?auto=format&fit=crop&w=600&q=80" alt="原木底座永生花擺飾" class="card-img">
+          <div class="card-body">
+            <div>
+              <h3 class="card-title">原木底座永生花擺飾</h3>
+              <p class="card-desc">天然木片搭配手工永生花藝，附手寫緞帶，送禮自用皆宜。</p>
+            </div>
+            <div class="card-footer">
+              <span class="price">NT$ 850</span>
+              <a href="https://myship.7-11.com.tw/general/detail/你的賣場代碼" target="_blank" rel="noopener" class="btn">前往賣貨便</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 區塊二：到貨日與運費完整試算 -->
+    <section class="panel-section">
+      <h2 class="section-title">到貨日與運費自動試算</h2>
+
+      <div class="calc-form">
+        <!-- 1. 選擇花禮品項（可自由增減） -->
+        <div class="form-group">
+          <label for="itemSelect">1. 選擇欲試算的花禮品項</label>
+          <select id="itemSelect" class="form-control">
+            <option value="晨曦乾燥小花束" data-price="580">晨曦乾燥小花束（NT$ 580）</option>
+            <option value="原木底座永生花擺飾" data-price="850">原木底座永生花擺飾（NT$ 850）</option>
+            <option value="客製化花禮（依報價）" data-price="0">客製化花禮（依報價另計）</option>
+          </select>
+        </div>
+
+        <!-- 2. 選擇配送方式 -->
+        <div class="form-group">
+          <label for="shippingMethod">2. 選擇配送 / 取貨方式</label>
+          <select id="shippingMethod" class="form-control">
+            <option value="pickup" data-fee="0" data-days="2">工作室自取（免運｜製作需 2 天）</option>
+            <option value="myship" data-fee="38" data-days="5">7-11 賣貨便（運費 $38｜製作+寄送需 5 天）</option>
+            <option value="delivery" data-fee="130" data-days="4">黑貓常溫宅配（運費 $130｜製作+寄送需 4 天）</option>
+          </select>
+        </div>
+
+        <!-- 3. 系統自動計算明細 -->
+        <div class="summary-box">
+          <div class="summary-row">
+            <span>花禮金額：</span>
+            <strong id="itemPriceText">NT$ 580</strong>
+          </div>
+          <div class="summary-row">
+            <span>配送運費：</span>
+            <strong id="feeText">免運</strong>
+          </div>
+          <div class="summary-row">
+            <span>最快可到貨 / 取貨日：</span>
+            <strong id="minDateText">計算中...</strong>
+          </div>
+          <div class="summary-row summary-total">
+            <span>預估合計金額：</span>
+            <strong id="totalText">NT$ 580</strong>
+          </div>
+        </div>
+
+        <!-- 4. 點選希望到貨日 -->
+        <div class="form-group">
+          <label for="deliveryDate">3. 點選希望的到貨 / 取貨日期</label>
+          <input type="date" id="deliveryDate" class="form-control">
+          <p id="dateWarning" class="warning-text">
+            ※ 提醒：您選擇的日期為週日公休／不配送日，請改選其他日期。
+          </p>
+        </div>
+
+        <!-- 5. 整理後的訂單摘要預覽 -->
+        <div class="form-group">
+          <label>4. 自動產生的訂單確認摘要</label>
+          <div id="summaryPreview" class="preview-box"></div>
+        </div>
+
+        <!-- 6. 一鍵複製或跳轉賣貨便 -->
+        <div class="action-row">
+          <button type="button" onclick="copyOrderSummary()" class="btn">複製訂單摘要</button>
+          <a href="https://myship.7-11.com.tw/general/detail/你的賣場代碼" target="_blank" rel="noopener" class="btn">前往賣貨便下單</a>
+        </div>
+
+        <p id="statusMsg" class="status-msg"></p>
+      </div>
+    </section>
+
+    <!-- 區塊三：客製化預約（內嵌 Google 表單） -->
+    <section class="panel-section">
+      <h2 class="section-title">客製化花禮 / 課程預約登記</h2>
+      <p class="form-intro">
+        請先複製上方「訂單確認摘要」，再貼入下方表單備註欄送出；或直接填寫客製需求，我們將於 24 小時內與您聯繫。
       </p>
-    </div>
+      <div class="iframe-wrapper">
+        <!-- 請將 src 替換為你的 Google 表單「嵌入 HTML」網址 -->
+        <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSfD_你的表單ID/viewform?embedded=true">
+          載入中…
+        </iframe>
+      </div>
+    </section>
 
-    <!-- 4. 確認並複製給賣家（也可改為帶入 Google 表單） -->
-    <button type="button" onclick="copyOrderInfo()" class="btn" style="border: none; cursor: pointer; padding: 12px; font-size: 0.95rem; text-align: center; margin-top: 8px;">
-      複製配送資訊，前往下單 / 私訊
-    </button>
-    <p id="copySuccess" style="font-size: 0.85rem; color: #5C7A52; text-align: center; display: none;">
-      ✓ 已複製資訊！可直接貼上到私訊或表單備註。
-    </p>
+  </main>
 
-  </div>
-</section>
+  <footer>
+    <p>© 2026 小室美物. All rights reserved.</p>
+  </footer>
 
-<script>
-  const shippingSelect = document.getElementById('shippingMethod');
-  const dateInput = document.getElementById('deliveryDate');
-  const feeText = document.getElementById('feeText');
-  const minDateText = document.getElementById('minDateText');
-  const dateWarning = document.getElementById('dateWarning');
+  <script>
+    const itemSelect = document.getElementById('itemSelect');
+    const shippingSelect = document.getElementById('shippingMethod');
+    const dateInput = document.getElementById('deliveryDate');
 
-  // 計算日期並轉成 YYYY-MM-DD 格式
-  function formatDate(date) {
-    const y = date.getFullYear();
-    const m = String(date.getMonth() + 1).padStart(2, '0');
-    const d = String(date.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
-  }
+    const itemPriceText = document.getElementById('itemPriceText');
+    const feeText = document.getElementById('feeText');
+    const minDateText = document.getElementById('minDateText');
+    const totalText = document.getElementById('totalText');
+    const dateWarning = document.getElementById('dateWarning');
+    const summaryPreview = document.getElementById('summaryPreview');
+    const statusMsg = document.getElementById('statusMsg');
 
-  // 當客人切換配送方式時，自動重算運費與最快到貨日
-  function updateShippingInfo() {
-    const selected = shippingSelect.options[shippingSelect.selectedIndex];
-    const fee = selected.getAttribute('data-fee');
-    const daysNeeded = parseInt(selected.getAttribute('data-days'), 10);
-
-    // 計算最快日期（今天 + 製作與物流天數）
-    const today = new Date();
-    const minDate = new Date(today);
-    minDate.setDate(today.getDate() + daysNeeded);
-
-    // 如果剛好遇到週日（getDay() === 0），自動順延一天到週一
-    if (minDate.getDay() === 0) {
-      minDate.setDate(minDate.getDate() + 1);
+    // 將 Date 物件轉為 YYYY-MM-DD
+    function formatDate(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
     }
 
-    const minDateStr = formatDate(minDate);
-
-    // 更新畫面顯示
-    feeText.textContent = fee === "0" ? "免運" : `NT$ ${fee}`;
-    minDateText.textContent = minDateStr;
-
-    // 鎖死日曆上最快日期之前的選項
-    dateInput.min = minDateStr;
-    if (!dateInput.value || dateInput.value < minDateStr) {
-      dateInput.value = minDateStr;
+    // 判斷是否為週日（0 = 週日）
+    function isSunday(dateStr) {
+      if (!dateStr) return false;
+      const chosen = new Date(dateStr + 'T00:00:00');
+      return chosen.getDay() === 0;
     }
-    checkSunday();
-  }
 
-  // 檢查客人是否選到週日（公休或宅配不配送）
-  function checkSunday() {
-    if (!dateInput.value) return;
-    const chosen = new Date(dateInput.value + 'T00:00:00');
-    if (chosen.getDay() === 0) {
-      dateWarning.style.display = 'block';
-    } else {
-      dateWarning.style.display = 'none';
+    // 完整重新計算品項、運費、最快到貨日與摘要文字
+    function recalculateAll() {
+      const selectedItem = itemSelect.options[itemSelect.selectedIndex];
+      const selectedShip = shippingSelect.options[shippingSelect.selectedIndex];
+
+      const itemName = selectedItem.value;
+      const itemPrice = parseInt(selectedItem.getAttribute('data-price'), 10) || 0;
+      const fee = parseInt(selectedShip.getAttribute('data-fee'), 10) || 0;
+      const daysNeeded = parseInt(selectedShip.getAttribute('data-days'), 10) || 0;
+      const shipLabel = selectedShip.text.split('（')[0];
+
+      // 計算最快可到貨 / 取貨日
+      const today = new Date();
+      const minDate = new Date(today);
+      minDate.setDate(today.getDate() + daysNeeded);
+
+      // 若剛好落在週日，順延至週一
+      if (minDate.getDay() === 0) {
+        minDate.setDate(minDate.getDate() + 1);
+      }
+
+      const minDateStr = formatDate(minDate);
+      dateInput.min = minDateStr;
+
+      // 若尚未選日期，或原本選的日期早於最新「最快可選日」，自動更新為最快日期
+      if (!dateInput.value || dateInput.value < minDateStr) {
+        dateInput.value = minDateStr;
+      }
+
+      const chosenDateStr = dateInput.value;
+      const sundayFlag = isSunday(chosenDateStr);
+      dateWarning.style.display = sundayFlag ? 'block' : 'none';
+
+      const total = itemPrice + fee;
+
+      // 更新畫面數字
+      itemPriceText.textContent = itemPrice === 0 ? '依報價另計' : `NT$ ${itemPrice.toLocaleString()}`;
+      feeText.textContent = fee === 0 ? '免運' : `NT$ ${fee.toLocaleString()}`;
+      minDateText.textContent = minDateStr;
+      totalText.textContent = itemPrice === 0 ? `NT$ ${fee.toLocaleString()} + 花禮報價` : `NT$ ${total.toLocaleString()}`;
+
+      // 更新訂單摘要預覽
+      const summaryText = [
+        `花禮品項：${itemName}`,
+        `配送方式：${shipLabel}`,
+        `運費：${fee === 0 ? '免運' : 'NT$ ' + fee}`,
+        `希望到貨/取貨日：${chosenDateStr}${sundayFlag ? '（⚠️ 週日公休，請改選）' : ''}`,
+        `預估合計：${totalText.textContent}`
+      ].join('\n');
+
+      summaryPreview.textContent = summaryText;
     }
-  }
 
-  // 一鍵複製結果
-  function copyOrderInfo() {
-    const selectedText = shippingSelect.options[shippingSelect.selectedIndex].text.split('（')[0];
-    const fee = feeText.textContent;
-    const chosenDate = dateInput.value;
-    const message = `配送方式：${selectedText}\n運費：${fee}\n希望到貨/取貨日：${chosenDate}`;
-    
-    navigator.clipboard.writeText(message).then(() => {
-      const msgEl = document.getElementById('copySuccess');
-      msgEl.style.display = 'block';
-      setTimeout(() => msgEl.style.display = 'none', 3000);
-    });
-  }
+    // 一鍵複製訂單摘要
+    function copyOrderSummary() {
+      const text = summaryPreview.textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        statusMsg.textContent = '✓ 已複製完整訂單摘要！可直接貼到私訊或下方表單備註。';
+        setTimeout(() => {
+          statusMsg.textContent = '';
+        }, 3500);
+      }).catch(() => {
+        statusMsg.textContent = '複製失敗，請手動選取上方摘要文字複製。';
+      });
+    }
 
-  // 綁定監聽事件與初始化
-  shippingSelect.addEventListener('change', updateShippingInfo);
-  dateInput.addEventListener('change', checkSunday);
-  updateShippingInfo();
-</script>
+    itemSelect.addEventListener('change', recalculateAll);
+    shippingSelect.addEventListener('change', recalculateAll);
+    dateInput.addEventListener('change', recalculateAll);
+
+    // 初始化
+    recalculateAll();
+  </script>
+
+</body>
+</html>
