@@ -1,250 +1,117 @@
-<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>花藝工作室｜線上訂購與預約</title>
-  <style>
-    /* 基礎變數與色彩設定 */
-    :root {
-      --bg-color: #FBF9F6;       /* 溫潤米白底色 */
-      --card-bg: #FFFFFF;        /* 卡片純白 */
-      --text-main: #4A3B32;      /* 大地深棕文字 */
-      --text-sub: #7A6B63;       /* 柔和灰棕副標 */
-      --accent: #B08968;         /* 暖駝色按鈕 */
-      --accent-hover: #967152;
-      --border: #EAE4DE;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: "Noto Serif TC", "PingFang TC", "Microsoft JhengHei", serif;
-      background-color: var(--bg-color);
-      color: var(--text-main);
-      line-height: 1.6;
-    }
-
-    /* 頁首區域 */
-    header {
-      text-align: center;
-      padding: 60px 20px 40px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    header h1 {
-      font-size: 1.8rem;
-      letter-spacing: 0.15em;
-      font-weight: 500;
-      margin-bottom: 10px;
-    }
-
-    header p {
-      color: var(--text-sub);
-      font-size: 0.95rem;
-      letter-spacing: 0.08em;
-    }
-
-    /* 主內容容器 */
-    .container {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 40px 20px;
-    }
-
-    .section-title {
-      text-align: center;
-      font-size: 1.3rem;
-      letter-spacing: 0.1em;
-      margin-bottom: 30px;
-      font-weight: 500;
-    }
-
-    /* 商品卡片網格（串接賣貨便） */
-    .product-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 24px;
-      margin-bottom: 60px;
-    }
-
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 8px 20px rgba(74, 59, 50, 0.06);
-    }
-
-    .card-img {
-      width: 100%;
-      height: 220px;
-      object-fit: cover;
-      background-color: #EFEAE4;
-    }
-
-    .card-body {
-      padding: 20px;
-      flex-grow: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .card-title {
-      font-size: 1.1rem;
-      margin-bottom: 6px;
-      font-weight: 500;
-    }
-
-    .card-desc {
-      font-size: 0.9rem;
-      color: var(--text-sub);
-      margin-bottom: 16px;
-    }
-
-    .card-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: auto;
-    }
-
-    .price {
-      font-size: 1.05rem;
-      font-weight: 600;
-    }
-
-    .btn {
-      display: inline-block;
-      background-color: var(--accent);
-      color: #fff;
-      text-decoration: none;
-      padding: 8px 18px;
-      border-radius: 4px;
-      font-size: 0.85rem;
-      letter-spacing: 0.05em;
-      transition: background-color 0.2s;
-    }
-
-    .btn:hover {
-      background-color: var(--accent-hover);
-    }
-
-    /* 客製預約區塊（串接 Google 表單） */
-    .form-section {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 40px 24px;
-      text-align: center;
-    }
-
-    .form-section p {
-      color: var(--text-sub);
-      font-size: 0.95rem;
-      margin-bottom: 24px;
-    }
-
-    .iframe-wrapper {
-      width: 100%;
-      max-width: 680px;
-      margin: 0 auto;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      overflow: hidden;
-    }
-
-    iframe {
-      width: 100%;
-      height: 550px;
-      border: none;
-    }
-
-    footer {
-      text-align: center;
-      padding: 30px 20px;
-      font-size: 0.8rem;
-      color: var(--text-sub);
-      border-top: 1px solid var(--border);
-      margin-top: 40px;
-    }
-  </style>
-</head>
-<body>
-
-  <header>
-    <h1>花室一隅</h1>
-    <p>把生活點綴成喜歡的樣子｜永生花・乾燥花・日常花藝</p>
-  </header>
-
-  <main class="container">
-    <!-- 區塊一：常態商品（串接賣貨便） -->
-    <h2 class="section-title">季節常態商品（賣貨便下單）</h2>
-    <div class="product-grid">
-      
-      <!-- 商品 1 -->
-      <div class="card">
-        <img src="https://images.unsplash.com/photo-1563241527-3004b7be0ffd?auto=format&fit=crop&w=600&q=80" alt="晨曦乾燥小花束" class="card-img">
-        <div class="card-body">
-          <div>
-            <h3 class="card-title">晨曦乾燥小花束</h3>
-            <p class="card-desc">柔和米白與淺粉玫瑰搭配尤加利葉，適合放置書桌或床頭。</p>
-          </div>
-          <div class="card-footer">
-            <span class="price">NT$ 580</span>
-            <!-- 這裡換成你的真實賣貨便賣場網址 -->
-            <a href="https://myship.7-11.com.tw/general/detail/你的賣場代碼" target="_blank" class="btn">前往賣貨便</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- 商品 2 -->
-      <div class="card">
-        <img src="https://images.unsplash.com/photo-1508610048659-a06b669e3321?auto=format&fit=crop&w=600&q=80" alt="原木底座永生花擺飾" class="card-img">
-        <div class="card-body">
-          <div>
-            <h3 class="card-title">原木底座永生花擺飾</h3>
-            <p class="card-desc">天然木片搭配手工永生花藝，附手寫緞帶，送禮自用皆宜。</p>
-          </div>
-          <div class="card-footer">
-            <span class="price">NT$ 850</span>
-            <!-- 這裡換成你的真實賣貨便賣場網址 -->
-            <a href="https://myship.7-11.com.tw/general/detail/你的賣場代碼" target="_blank" class="btn">前往賣貨便</a>
-          </div>
-        </div>
-      </div>
-
+<!-- 到貨日與運費自動試算區塊 -->
+<section class="form-section" style="margin-bottom: 50px; text-align: left;">
+  <h2 class="section-title">配送方式與到貨日試算</h2>
+  
+  <div style="max-width: 500px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px;">
+    
+    <!-- 1. 選擇配送方式 -->
+    <div>
+      <label for="shippingMethod" style="display: block; font-size: 0.9rem; margin-bottom: 6px; font-weight: 500;">1. 請選擇配送 / 取貨方式</label>
+      <select id="shippingMethod" style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 4px; background: #fff; font-size: 0.95rem; color: var(--text-main);">
+        <option value="pickup" data-fee="0" data-days="2">工作室自取（免運｜製作需 2 天）</option>
+        <option value="myship" data-fee="38" data-days="5">7-11 賣貨便（運費 $38｜製作+寄送需 5 天）</option>
+        <option value="delivery" data-fee="130" data-days="4">黑貓常溫宅配（運費 $130｜製作+寄送需 4 天）</option>
+      </select>
     </div>
 
-    <!-- 區塊二：客製化預約（內嵌 Google 表單） -->
-    <section class="form-section">
-      <h2 class="section-title">客製化花禮 / 課程預約登記</h2>
-      <p>若有指定色系、賀卡內容或希望預約取貨日期，請填寫下方表單，我們將在 24 小時內透過 IG 或 Email 與您聯繫。</p>
-      
-      <div class="iframe-wrapper">
-        <!-- 將 src 替換成你的 Google 表單「嵌入 HTML」網址 -->
-        <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSfD_你的表單ID/viewform?embedded=true">
-          載入中…
-        </iframe>
-      </div>
-    </section>
-  </main>
+    <!-- 2. 系統自動顯示的提示 -->
+    <div id="infoBox" style="background: #F4EFEA; padding: 12px 16px; border-radius: 6px; font-size: 0.9rem; line-height: 1.5;">
+      運費：<strong id="feeText">NT$ 0</strong><br>
+      最快可選日期：<strong id="minDateText">計算中...</strong>
+    </div>
 
-  <footer>
-    <p>© 2026 花室一隅. All rights reserved.</p>
-  </footer>
+    <!-- 3. 客人點選希望的到貨日 -->
+    <div>
+      <label for="deliveryDate" style="display: block; font-size: 0.9rem; margin-bottom: 6px; font-weight: 500;">2. 點選希望到貨 / 取貨日期</label>
+      <input type="date" id="deliveryDate" style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 4px; font-size: 0.95rem; color: var(--text-main);">
+      <p id="dateWarning" style="color: #B85C5C; font-size: 0.85rem; margin-top: 6px; display: none;">
+        ※ 提醒：您選擇的日期為週日公休，請改選其他日期。
+      </p>
+    </div>
 
-</body>
-</html>
+    <!-- 4. 確認並複製給賣家（也可改為帶入 Google 表單） -->
+    <button type="button" onclick="copyOrderInfo()" class="btn" style="border: none; cursor: pointer; padding: 12px; font-size: 0.95rem; text-align: center; margin-top: 8px;">
+      複製配送資訊，前往下單 / 私訊
+    </button>
+    <p id="copySuccess" style="font-size: 0.85rem; color: #5C7A52; text-align: center; display: none;">
+      ✓ 已複製資訊！可直接貼上到私訊或表單備註。
+    </p>
+
+  </div>
+</section>
+
+<script>
+  const shippingSelect = document.getElementById('shippingMethod');
+  const dateInput = document.getElementById('deliveryDate');
+  const feeText = document.getElementById('feeText');
+  const minDateText = document.getElementById('minDateText');
+  const dateWarning = document.getElementById('dateWarning');
+
+  // 計算日期並轉成 YYYY-MM-DD 格式
+  function formatDate(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  // 當客人切換配送方式時，自動重算運費與最快到貨日
+  function updateShippingInfo() {
+    const selected = shippingSelect.options[shippingSelect.selectedIndex];
+    const fee = selected.getAttribute('data-fee');
+    const daysNeeded = parseInt(selected.getAttribute('data-days'), 10);
+
+    // 計算最快日期（今天 + 製作與物流天數）
+    const today = new Date();
+    const minDate = new Date(today);
+    minDate.setDate(today.getDate() + daysNeeded);
+
+    // 如果剛好遇到週日（getDay() === 0），自動順延一天到週一
+    if (minDate.getDay() === 0) {
+      minDate.setDate(minDate.getDate() + 1);
+    }
+
+    const minDateStr = formatDate(minDate);
+
+    // 更新畫面顯示
+    feeText.textContent = fee === "0" ? "免運" : `NT$ ${fee}`;
+    minDateText.textContent = minDateStr;
+
+    // 鎖死日曆上最快日期之前的選項
+    dateInput.min = minDateStr;
+    if (!dateInput.value || dateInput.value < minDateStr) {
+      dateInput.value = minDateStr;
+    }
+    checkSunday();
+  }
+
+  // 檢查客人是否選到週日（公休或宅配不配送）
+  function checkSunday() {
+    if (!dateInput.value) return;
+    const chosen = new Date(dateInput.value + 'T00:00:00');
+    if (chosen.getDay() === 0) {
+      dateWarning.style.display = 'block';
+    } else {
+      dateWarning.style.display = 'none';
+    }
+  }
+
+  // 一鍵複製結果
+  function copyOrderInfo() {
+    const selectedText = shippingSelect.options[shippingSelect.selectedIndex].text.split('（')[0];
+    const fee = feeText.textContent;
+    const chosenDate = dateInput.value;
+    const message = `配送方式：${selectedText}\n運費：${fee}\n希望到貨/取貨日：${chosenDate}`;
+    
+    navigator.clipboard.writeText(message).then(() => {
+      const msgEl = document.getElementById('copySuccess');
+      msgEl.style.display = 'block';
+      setTimeout(() => msgEl.style.display = 'none', 3000);
+    });
+  }
+
+  // 綁定監聽事件與初始化
+  shippingSelect.addEventListener('change', updateShippingInfo);
+  dateInput.addEventListener('change', checkSunday);
+  updateShippingInfo();
+</script>
